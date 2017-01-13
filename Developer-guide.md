@@ -4,6 +4,26 @@ Welcome to the guide for new developers on this project.
 
 This module is a Node.js [C++ addon](https://nodejs.org/api/addons.html). It is a mix of JavaScript (actually, [LiveScript](http://livescript.net/)) and C++. The module is driven by the C++ code, which loads and registers the JavaScript code (see WebWorkerThreads.cc:Init).
 
+## Compiling from source
+
+Since this module is a C++ addon, you have to compile it for your machine. This will produce the `build/Release/WebWorkerThreads.node` file containing the module.
+
+```
+cd your_clone
+npm run js # ensure the latest version of the LiveScript code
+node-gyp configure build
+```
+
+## Architecture
+
+### Initialization
+
+When you `require('webworker-threads')`, the webworker-threads index.js file loads the WebWorkerThreads(.node) file using the [bindings](https://github.com/TooTallNate/node-bindings) module. When `require`'d, WebWorkerThreads is initialized by its Init function (see the call to NODE_MODULE in WebWorkerThreads.cc).
+
+### New threads
+
+New threads are created by WebWorkerThreads.cc:Create, which creates a typeThread struct and creates a new thread (uv_thread_create) starting in WebWorkerThreads.cc:aThread.
+
 ## LiveScript -> JavaScript -> minified
 
 The LiveScript files (X.ls) are the "master" versions of the JavaScript portion of the module. The JavaScript files (X.js) are generated automatically from their LiveScript equivalents, and the minified files (X.js.c) are the contents of the js files (each ASCII character is represented in hex). Minification makes it easier to work with the JS code in C++.
